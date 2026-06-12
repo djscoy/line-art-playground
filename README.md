@@ -72,6 +72,26 @@ favicon.svg        # the SCOY mark
 
 Each engine derives a full palette from a single picked color (see the `customPalette` / `pal()` helpers), so the **Custom color** picker already gives you the whole spectrum. For a named preset, add an entry to the `PALETTES` map at the top of `engine.js` (and `scoy3d.js`) — each has a `light` and `dark` variant with `[r, g, b]` colors.
 
+## Cinematic intro (optional)
+
+The repo ships with `scoy-reveal.js` — a cinematic reveal of the SCOY "S" that
+forges from a star field into solid gold and settles in the corner. It's **off**
+by default. To play it once per browser session before the playground, uncomment
+this line in `index.html`:
+
+```html
+<script>window.__SCOY_INTRO__ = true;</script>
+```
+
+A **Skip** button is always shown.
+
+## Deploy a production build
+
+`./build.sh` produces a self-contained `deploy/` folder — React vendored locally
+and the JSX precompiled with esbuild, so there's **no CDN and no in-browser
+Babel** — plus a `.zip` you can drop onto any static host. See
+[DEPLOY.md](DEPLOY.md) for step-by-step Hostinger (hPanel) instructions.
+
 ## License
 
 [MIT](LICENSE) — free to use, modify, and share. Built by [SCOY](https://scoy.ai).

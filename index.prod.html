@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Interactive Line Art · SCOY</title>
+<meta name="description" content="An interactive, generative line-art playground — constellation, grid, mosaic, squares, ocean waves, pin art, and the SCOY 3D mark. Move your cursor or touch to play." />
+<meta name="theme-color" content="#000000" />
+<meta property="og:title" content="Interactive Line Art · SCOY" />
+<meta property="og:description" content="Seven living line-art modes you can shape with your cursor or a finger. Built by SCOY." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://scoy.ai/" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #000000;
+    color: #eaf6ff;
+    -webkit-font-smoothing: antialiased;
+  }
+  #root { position: fixed; inset: 0; }
+  .art-canvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* ---- corner caption ---- */
+  .caption {
+    position: absolute; left: 32px; bottom: 30px;
+    max-width: 320px; pointer-events: none;
+    user-select: none;
+    transition: color .4s ease;
+  }
+  .cap-kicker {
+    font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+    font-weight: 600; opacity: .55; margin-bottom: 10px;
+  }
+  .cap-title {
+    font-size: 30px; font-weight: 600; letter-spacing: -0.01em; line-height: 1;
+    margin-bottom: 10px;
+  }
+  .cap-hint { font-size: 13.5px; line-height: 1.5; opacity: .62; max-width: 280px; text-wrap: pretty; }
+  .caption.on-light { color: #0b111e; }
+  .caption.on-dark  { color: #eaf6ff; }
+
+  /* ---- style switcher chips ---- */
+  .switcher {
+    position: absolute; top: 26px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 6px;
+    padding: 5px; border-radius: 999px;
+    backdrop-filter: blur(10px);
+    transition: background .4s ease, border-color .4s ease;
+  }
+  .switcher.on-light {
+    background: rgba(255,255,255,.62);
+    border: 1px solid rgba(11,17,30,.10);
+    box-shadow: 0 6px 24px -12px rgba(11,17,30,.30);
+  }
+  .switcher.on-dark {
+    background: rgba(12,22,34,.5);
+    border: 1px solid rgba(234,246,255,.14);
+    box-shadow: 0 6px 30px -12px rgba(0,0,0,.7);
+  }
+  .chip {
+    appearance: none; border: 0; cursor: pointer;
+    font: inherit; font-size: 12.5px; font-weight: 500;
+    padding: 8px 16px; border-radius: 999px;
+    background: transparent; color: inherit;
+    transition: background .18s ease, color .18s ease, opacity .18s ease;
+    white-space: nowrap;
+  }
+  .on-light .chip { color: rgba(11,17,30,.62); }
+  .on-light .chip:hover { color: #0b111e; }
+  .on-light .chip.active { background: #0b111e; color: #fff; }
+  .on-dark .chip { color: rgba(234,246,255,.7); }
+  .on-dark .chip:hover { color: #fff; }
+  .on-dark .chip.active { background: #eaf6ff; color: #06121d; }
+
+  @media (max-width: 640px) {
+    .switcher { top: 14px; gap: 2px; padding: 4px; }
+    .chip { padding: 7px 11px; font-size: 11.5px; }
+    .caption { left: 18px; bottom: 20px; }
+    .cap-title { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- play the cinematic SCOY reveal once per session, then the playground.
+       Delete this line to disable the intro. -->
+  <script>window.__SCOY_INTRO__ = true;</script>
+
+  <!-- React (production UMD), vendored locally — no CDN, no in-browser Babel -->
+  <script src="vendor/react.production.min.js"></script>
+  <script src="vendor/react-dom.production.min.js"></script>
+
+  <!-- dependency-free engines -->
+  <script src="engine.js"></script>
+  <script src="scoy3d.js"></script>
+  <script src="pinart.js"></script>
+  <script src="scoy-reveal.js"></script>
+
+  <!-- precompiled app (esbuild; classic React.createElement) -->
+  <script src="tweaks-panel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

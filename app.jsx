@@ -69,12 +69,66 @@ const INTERACTION_LABELS = { repel: "Repel", attract: "Attract", warp: "Warp", t
 
 const PIN_GAPS = { fine: 6, regular: 8, bold: 11 };
 
+// Optional cinematic intro — the SCOY "S" reveal. OFF by default; enable it on
+// the host page with `window.__SCOY_INTRO__ = true` (and load scoy-reveal.js).
+// Plays once per browser session, then fades to reveal the playground.
+function ScoyIntro({ onDone }) {
+  const canvasRef = React.useRef(null);
+  const finishRef = React.useRef(() => {});
+  const [leaving, setLeaving] = React.useState(false);
+  const [gone, setGone] = React.useState(false);
+
+  React.useEffect(() => {
+    if (typeof ScoyReveal === "undefined" || !canvasRef.current) { onDone && onDone(); return; }
+    const eng = new ScoyReveal(canvasRef.current);
+    eng.cfg.rest = "corner";
+    let holdTimer = null, fadeTimer = null;
+    const finish = () => {
+      if (finishRef.current.done) return;
+      finishRef.current.done = true;
+      setLeaving(true);
+      fadeTimer = setTimeout(() => { setGone(true); onDone && onDone(); }, 700);
+    };
+    finishRef.current = finish;
+    eng.onComplete = () => { holdTimer = setTimeout(finish, 1500); };
+    eng.observe(); eng.start();
+    return () => { clearTimeout(holdTimer); clearTimeout(fadeTimer); eng.stop(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (gone) return null;
+  return (
+    <div style={{ position: "fixed", inset: 0, zIndex: 2147483647, background: "#0b111e",
+                  opacity: leaving ? 0 : 1, transition: "opacity 700ms ease",
+                  pointerEvents: leaving ? "none" : "auto" }}>
+      <canvas ref={canvasRef} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", display: "block" }} />
+      <button onClick={() => finishRef.current()}
+        style={{ position: "absolute", right: 24, bottom: 22, zIndex: 1, appearance: "none", cursor: "pointer",
+                 font: "500 12px/1 ui-sans-serif, system-ui, sans-serif", letterSpacing: "0.12em", textTransform: "uppercase",
+                 color: "rgba(254,236,218,0.7)", background: "transparent",
+                 border: "1px solid rgba(254,236,218,0.22)", borderRadius: 999, padding: "9px 18px" }}>Skip</button>
+    </div>
+  );
+}
+
 function App() {
   const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
   const canvasRef = React.useRef(null);
   const lineRef = React.useRef(null);
   const scoyRef = React.useRef(null);
   const pinRef = React.useRef(null);
+
+  // intro splash — plays once per session when the host page opts in
+  const [introDone, setIntroDone] = React.useState(true);
+  React.useEffect(() => {
+    let want = false;
+    try { want = !!window.__SCOY_INTRO__ && sessionStorage.getItem("scoyIntroSeen") !== "1"; } catch (e) {}
+    if (want) setIntroDone(false);
+  }, []);
+  const finishIntro = () => {
+    try { sessionStorage.setItem("scoyIntroSeen", "1"); } catch (e) {}
+    setIntroDone(true);
+  };
 
   const isScoy = t.style === "scoy";
   const isPin = t.style === "pinart";
@@ -173,6 +227,7 @@ function App() {
 
   return (
     <React.Fragment>
+      {!introDone && <ScoyIntro onDone={finishIntro} />}
       <canvas ref={canvasRef} className="art-canvas"></canvas>
 
       {/* corner caption */}
