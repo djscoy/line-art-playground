@@ -1,49 +1,57 @@
-# Deploying to scoy.ai (Hostinger)
+# Deploying to scoy.ai (Hostinger **Deployments** — Next.js)
 
-This is a **fully static** site — no Node or PHP needed on the server. You build
-a folder of files and upload it into your web root.
+scoy.ai runs on Hostinger's **Deployments** pipeline: you upload a **source** zip
+and Hostinger runs `npm install` + `npm run build` on its servers and serves the
+Next.js `.next` output. (This is *not* a `public_html` file upload.)
 
-## 1. Build the production bundle
+The deployable app lives in **`scoy-next/`** and the ready-to-upload source zip is
+**`scoy-line-art-nextjs.zip`** (app source only — no `node_modules`, no `.next`).
 
-```bash
-./build.sh
-```
+## Upload steps
 
-This produces a `deploy/` folder (and a `line-art-scoy-deploy.zip`) containing:
+1. hPanel → pick **scoy.ai** → **Deployments**.
+2. **Source files** → **Upload new files** → drop **`scoy-line-art-nextjs.zip`**
+   → **Upload**.
+3. **Build configuration** (these are your current settings — leave as-is):
+   - Framework preset: **Next.js**
+   - Node version: **22.x** (20.x also fine)
+   - Root directory: **`./`**
+4. **Build and output settings** (also leave as-is):
+   - Build command: **`npm run build`**
+   - Package manager: **`npm`**
+   - Output directory: **`.next`**
+5. Deploy. Watch the build log for **`✓ Compiled successfully`**, then open scoy.ai.
 
-- `index.html` — production page, **cinematic intro on**, no in-browser Babel
-- `vendor/react*.production.min.js` — React vendored locally (no CDN)
-- `app.js`, `tweaks-panel.js` — your JSX, **precompiled** with esbuild
-- `engine.js`, `scoy3d.js`, `pinart.js`, `scoy-reveal.js` — the engines + intro
-- `favicon.svg`
-
-Requires Node (for esbuild via `npx`) and `curl`. It's ~300 KB total.
-
-## 2. Upload via Hostinger hPanel
-
-1. hPanel → **Files → File Manager**.
-2. Open the document root for **scoy.ai**. It's usually `public_html`; if scoy.ai
-   is an add-on/secondary domain, check **Domains** in hPanel for its exact root
-   folder.
-3. **Back up first:** select the current files in that folder → **Compress** to a
-   zip → **Download** it (so you can roll back).
-4. Remove (or move aside) the old site files in that root.
-5. **Upload** `line-art-scoy-deploy.zip` into the root, then **Extract** it there
-   so that `index.html` ends up at the root (not inside a subfolder).
-6. Confirm the tree at the root looks like: `index.html`, `vendor/`, `app.js`,
-   `tweaks-panel.js`, `engine.js`, `scoy3d.js`, `pinart.js`, `scoy-reveal.js`,
-   `favicon.svg`.
-7. Hard-refresh **scoy.ai** (Ctrl/Cmd-Shift-R). If you run LiteSpeed or any cache
-   plugin/CDN, **purge it**.
+That's it — nothing else changes vs. how you deploy today. The only difference
+is the **contents** of the zip (the new 7-mode playground + intro).
 
 ## Notes
 
-- **Intro:** plays once per browser session; a **Skip** button is always shown.
-  To turn it off, delete the `window.__SCOY_INTRO__ = true;` line in `index.html`
-  (or edit `index.prod.html` and rebuild).
-- **Rollback:** re-upload and extract your backup zip.
-- The site is 100% client-side, so it runs identically on any static host or CDN
-  (Cloudflare Pages, Netlify, S3, etc.) if you ever move it.
-- The readable, no-build source lives at the repo root (`index.html` + the
-  `.jsx` files) and on GitHub. `deploy/` is a generated artifact — don't edit it
-  by hand; change the source and re-run `./build.sh`.
+- The zip is **source only**; Hostinger installs deps (from `package-lock.json`,
+  Next **14.2.35** — the patched release) and builds.
+- The cinematic intro plays once per browser session; a **Skip** button is always
+  shown. To turn it off, remove the `sessionStorage`/intro block in
+  `app/page.js` (the `ScoyIntro` usage) and rebuild.
+- **Roll back:** in Deployments, choose **Use previous files**, or re-upload your
+  previous source zip.
+- Verified locally with `npm run build` + `npm start` (production) — builds to
+  `.next`, 0 console errors, intro → playground.
+
+## Regenerating the zip
+
+The `scoy-next/` app is generated from the repo's single source of truth (the
+`.jsx` + engine files at the repo root) via `node _mk_modules.js && node _mk_react.js`.
+After changing the source, regenerate, then:
+
+```bash
+cd scoy-next && npm run build           # verify it compiles
+cd .. && cd scoy-next && tar -a -c -f ../scoy-line-art-nextjs.zip \
+  package.json package-lock.json next.config.mjs .gitignore app components lib public
+```
+
+## Static alternative (any other host)
+
+If you ever move off Hostinger's Next.js builder, `./build.sh` produces a
+pre-built **static** bundle (`deploy/` + a zip) — React vendored, JSX precompiled,
+no build step — that drops onto any static host (Cloudflare Pages, Netlify, S3,
+or a plain `public_html`).

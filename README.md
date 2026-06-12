@@ -85,12 +85,17 @@ this line in `index.html`:
 
 A **Skip** button is always shown.
 
-## Deploy a production build
+## Deploy
 
-`./build.sh` produces a self-contained `deploy/` folder — React vendored locally
-and the JSX precompiled with esbuild, so there's **no CDN and no in-browser
-Babel** — plus a `.zip` you can drop onto any static host. See
-[DEPLOY.md](DEPLOY.md) for step-by-step Hostinger (hPanel) instructions.
+Two supported paths (see **[DEPLOY.md](DEPLOY.md)**):
+
+- **Next.js app** (`scoy-next/`) — a real Next.js port of this playground, for
+  hosts that build on the server (e.g. Hostinger's Deployments pipeline, which is
+  how **scoy.ai** runs). It's generated from this same source via
+  `node _mk_modules.js && node _mk_react.js`, then `npm run build`.
+- **Static bundle** (`./build.sh`) — vendors React and precompiles the JSX with
+  esbuild into a self-contained `deploy/` folder (no CDN, no in-browser Babel)
+  plus a zip you can drop onto any static host.
 
 ## License
 

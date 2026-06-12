@@ -16,6 +16,7 @@ prototypes/
 /v2-*.png
 /playground-*.png
 /deploy-*.png
+/next-*.png
 
 # Production build output (regenerate with ./build.sh)
 deploy/

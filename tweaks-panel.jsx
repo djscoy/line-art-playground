@@ -282,7 +282,7 @@ function TweaksPanel({ title = 'Tweaks', children }) {
   if (!open) {
     return (
       <>
-        <style>{__TWEAKS_STYLE}</style>
+        <style dangerouslySetInnerHTML={{ __html: __TWEAKS_STYLE }} />
         <button className="twk-fab" type="button" aria-label="Open controls" title="Controls"
                 onClick={() => setOpen(true)}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -298,7 +298,7 @@ function TweaksPanel({ title = 'Tweaks', children }) {
   }
   return (
     <>
-      <style>{__TWEAKS_STYLE}</style>
+      <style dangerouslySetInnerHTML={{ __html: __TWEAKS_STYLE }} />
       <div ref={dragRef} className="twk-panel" data-omelette-chrome=""
            style={{ right: offsetRef.current.x, bottom: offsetRef.current.y }}>
         <div className="twk-hd" onMouseDown={onDragStart}>
