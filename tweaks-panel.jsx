@@ -387,7 +387,8 @@ function TweakRadio({ label, value, options, onChange }) {
                         onChange={(s) => onChange(resolve(s))} />;
   }
   const opts = options.map((o) => (typeof o === 'object' ? o : { value: o, label: o }));
-  const idx = Math.max(0, opts.findIndex((o) => o.value === value));
+  const rawIdx = opts.findIndex((o) => o.value === value);
+  const idx = Math.max(0, rawIdx);
   const n = opts.length;
 
   const segAt = (clientX) => {
@@ -421,7 +422,8 @@ function TweakRadio({ label, value, options, onChange }) {
            className={dragging ? 'twk-seg dragging' : 'twk-seg'}>
         <div className="twk-seg-thumb"
              style={{ left: `calc(2px + ${idx} * (100% - 4px) / ${n})`,
-                      width: `calc((100% - 4px) / ${n})` }} />
+                      width: `calc((100% - 4px) / ${n})`,
+                      opacity: rawIdx < 0 ? 0 : 1 }} />
         {opts.map((o) => (
           <button key={o.value} type="button" role="radio" aria-checked={o.value === value}>
             {o.label}

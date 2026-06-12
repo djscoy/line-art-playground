@@ -211,8 +211,11 @@ function App() {
               onChange={(v) => setTweak("palette", v)} />
             <TweakColor label="Custom color" value={t.customColor}
               onChange={(v) => setTweak({ customColor: v, palette: "custom" })} />
-            <TweakColor label="Background" value={t.bgColor || "#000000"}
+            <TweakColor label="Background" value={t.bgColor || (t.theme === "light" ? "#ffffff" : "#000000")}
               onChange={(v) => setTweak("bgColor", v)} />
+            {t.bgColor ? (
+              <TweakButton label="Reset background" secondary onClick={() => setTweak("bgColor", "")} />
+            ) : null}
             <TweakRadio label="Canvas" value={t.theme}
               options={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }]}
               onChange={(v) => setTweak("theme", v)} />
@@ -242,8 +245,11 @@ function App() {
               onChange={(v) => setTweak("pinPalette", v)} />
             <TweakColor label="Custom color" value={t.customColor}
               onChange={(v) => setTweak({ customColor: v, pinPalette: "custom" })} />
-            <TweakColor label="Background" value={t.bgColor || "#000000"}
+            <TweakColor label="Background" value={t.bgColor || (t.theme === "light" ? "#ffffff" : "#000000")}
               onChange={(v) => setTweak("bgColor", v)} />
+            {t.bgColor ? (
+              <TweakButton label="Reset background" secondary onClick={() => setTweak("bgColor", "")} />
+            ) : null}
             <TweakToggle label="Metal field" value={t.pinBoard}
               onChange={(v) => setTweak("pinBoard", v)} />
             <TweakSlider label="Glow" value={t.pinGlow} min={0} max={1} step={0.05}
@@ -278,8 +284,11 @@ function App() {
               onChange={(v) => setTweak("palette", v)} />
             <TweakColor label="Custom color" value={t.customColor}
               onChange={(v) => setTweak({ customColor: v, palette: "custom" })} />
-            <TweakColor label="Background" value={t.bgColor || "#000000"}
+            <TweakColor label="Background" value={t.bgColor || (t.theme === "light" ? "#ffffff" : "#000000")}
               onChange={(v) => setTweak("bgColor", v)} />
+            {t.bgColor ? (
+              <TweakButton label="Reset background" secondary onClick={() => setTweak("bgColor", "")} />
+            ) : null}
             <TweakRadio label="Canvas" value={t.theme}
               options={[{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }]}
               onChange={(v) => setTweak("theme", v)} />
